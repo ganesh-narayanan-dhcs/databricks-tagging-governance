@@ -1,0 +1,7 @@
+# Dependencies for local/CI unit testing of PySpark bundle code.
+# Pin pyspark to the Spark version of the target Databricks Runtime and keep it
+# in sync with the cluster/pipeline runtime.
+#   Target: DBR 17.3 LTS -> Spark 4.0.0 (needs Java 17+; Python 3.9-3.12).
+pyspark==4.0.0
+pytest==8.3.3
+pytest-cov==5.0.0

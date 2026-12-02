@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    postgres_database_ingestion_pattern:
+      name: postgres_database_ingestion_pattern
+      tasks:
+        - task_key: postgres_database_pattern
+          notebook_task:
+            notebook_path: /Workspace/Users/ganesh.narayanan@dhcs.ca.gov/postgresql_connection_pattern
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog_without_env
+          default: demo_catalog_
+        - name: driver
+          default: org.postgresql.Driver
+        - name: env
+          default: prod
+        - name: job_id
+          default: "{{job.id}}"
+        - name: output_file_format
+          default: delta
+        - name: postgres_schema
+          default: eligibility
+        - name: run_id
+          default: "{{job.run_id}}"
+        - name: scope
+          default: datamesh-bronze
+        - name: table_name
+          default: eligibility_apcd
+        - name: target_schema
+          default: bronze
+      performance_target: PERFORMANCE_OPTIMIZED

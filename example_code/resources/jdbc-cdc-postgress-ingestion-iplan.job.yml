@@ -1,0 +1,57 @@
+# Section: Job definition for CDC ingestion using the reusable JDBC CDC framework.
+# This job ingests one or more source tables with support for any JDBC-compatible database.
+# Supports initial historical load and incremental merge-based CDC runs.
+resources:
+  jobs:
+    jdbc_cdc_postgresql_ingestion_bronze:
+      name: JDBC_CDC_PostgreSQL_Ingestion_Iplan
+      # Section: Task that runs the reusable CDC notebook.
+      tasks:
+        - task_key: jdbc_cdc_ingest_postgresql_to_bronze
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../data_ingestion_patterns/jdbc-cdc-postgress-ingestion.ipynb
+            # Section: Runtime values passed into notebook widgets.
+            base_parameters:
+              scope_name: ${var.scope_name}
+              source_system: '{{job.parameters.source_system}}'
+              jdbc_user_key: jdbc_user
+              jdbc_password_key: jdbc_password
+              jdbc_url_key: jdbc_url
+              jdbc_driver_class: '{{job.parameters.jdbc_driver_class}}'
+              catalog_name: ${var.catalog_name}
+              bronze_schema: bronze
+              audit_schema: '{{job.parameters.audit_schema}}'
+              source_database: '{{job.parameters.source_database}}'
+              source_schema: '{{job.parameters.source_schema}}'
+              source_tables: '{{job.parameters.source_tables}}'
+              fallback_primary_keys: '{{job.parameters.fallback_primary_keys}}'
+              watermark_column: '{{job.parameters.watermark_column}}'
+              run_user: databricks_job
+              run_id: '{{job.run_id}}'
+      # Section: User-editable parameters for table ingestion.
+      parameters:
+        - name: source_system
+          default: postgresql
+        - name: jdbc_driver_class
+          default: org.postgresql.Driver
+        - name: source_database
+          default: iplan
+        - name: source_schema
+          default: forms
+        - name: source_tables
+          default: answers,sub_divisions
+        - name: fallback_primary_keys
+          default: id
+        - name: audit_schema
+          default: audit
+        - name: watermark_column
+          default: updated_at
+      # Section: Basic runtime controls for schedule and queueing.
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: ${var.cron_schedule}
+        timezone_id: America/Los_Angeles
+        pause_status: PAUSED
+      queue:
+        enabled: true

@@ -1,0 +1,37 @@
+# Files that must NEVER enter the Docker build context or the published image.
+#
+# Docker does NOT honor .gitignore. The build/test stages do `COPY . .`, and the
+# production stage does `COPY --from=build /bundle`, so anything sensitive or
+# local-only that lands in the context would be baked into the image unless it is
+# excluded here explicitly.
+#
+# Do NOT add source or test files here — the `test` stage needs tests/, test.sh,
+# requirements-test.txt, pytest.ini, conftest.py, etc. to run the suite.
+
+# Local-only Zscaler TLS workaround (private CA + throwaway Dockerfile).
+# These can leak the corporate root CA into the image — must never be copied.
+.zscaler-root.crt
+.Dockerfile.zscaler.local
+
+# VCS / IDE / editor
+.git
+.gitignore
+.idea/
+.vscode/
+
+# Python / build caches
+__pycache__/
+*.egg-info
+.venv/
+build/
+dist/
+
+# Test output
+test-results/
+.pytest_cache/
+coverage.xml
+.coverage
+
+# Databricks / local state
+.databricks/
+scratch/

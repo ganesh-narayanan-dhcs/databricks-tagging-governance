@@ -1,0 +1,38 @@
+resources:
+  jobs:
+    clone_data_3160_streaming_ingestion:
+      name: clone_data_3160_streaming_ingestion
+      email_notifications:
+        on_start:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_success:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_failure:
+          - ganesh.narayanan@dhcs.ca.gov
+      tasks:
+        - task_key: data_3160_streaming_ingestion
+          notebook_task:
+            notebook_path: /Workspace/sample_code_repository/files/src/data_ingestion_patterns/streaming_ingest_pattern
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: env
+          default: dev
+        - name: job_id
+          default: "{{job.id}}"
+        - name: run_id
+          default: "{{job.run_id}}"
+        - name: target_catalog
+          default: demo_catalog_dev
+        - name: target_schema
+          default: bronze_decrypted
+        - name: target_table
+          default: decrypted_stream_person_data
+        - name: lndg_bucket
+          default: /Volumes/demo_catalog_dev/file_folder/raw_mcp_folder/person_data/
+        - name: chkpt_bucket
+          default: /Volumes/demo_catalog_dev/file_folder/checkpoint_folder/person_data/
+        - name: schema_track_bucket
+          default: /Volumes/demo_catalog_dev/file_folder/schema_tracker/data_3161_person_data/
+      performance_target: PERFORMANCE_OPTIMIZED

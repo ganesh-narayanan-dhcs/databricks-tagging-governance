@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    clone_data_3160_batch_ingestion:
+      name: Clone_data_3160_batch_ingestion
+      email_notifications:
+        on_start:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_success:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_failure:
+          - ganesh.narayanan@dhcs.ca.gov
+      max_concurrent_runs: 4
+      tasks:
+        - task_key: data_3160_job_batch_person_data
+          notebook_task:
+            notebook_path: /Workspace/sample_code_repository/files/src/data_ingestion_patterns/(Clone) batch_ingest_pattern
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: base_arch_path
+          default: /Volumes/master_client_profile_dev/file_folder/processed_arch_folder/person_data/
+        - name: base_folder
+          default: person_data/
+        - name: base_lndg_path
+          default: /Volumes/master_client_profile_dev/file_folder/raw_mcp_folder/person_data/
+        - name: catalog_without_env
+          default: demo_catalog_
+        - name: env
+          default: dev
+        - name: gold_schema
+          default: gold

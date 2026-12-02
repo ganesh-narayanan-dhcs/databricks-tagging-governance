@@ -1,0 +1,54 @@
+# Dynamic CircleCI pipeline for this Databricks Asset Bundle (DAB) repo.
+#
+# The repo's generated .circleci/config.yml (from default.dynamic.tftpl) is a
+# setup pipeline: on each push/PR/tag it runs mde-pipeline-generator, which reads
+# this file, pulls the generic-container component from mde-pipeline-templates at
+# template.ref, deep-merges the values below over the component's values.yaml
+# defaults, and continues into the real build/test/publish workflow.
+#
+# The PySpark unit tests run in the Dockerfile `test` stage
+# (python:3.11-slim-trixie + JDK 21 + test.sh) via `docker build --target test`.
+# A failing test fails the build, which fails the PR. Tests are opt-in: with no
+# files under tests/, test.sh exits 0.
+version: 1
+
+# Platform-owned base (setup/continuation scaffolding). Pin ref to a release tag
+# rather than main once one is available.
+base:
+  name: base
+  path: dynamic/circleci
+  ref: main
+
+components:
+  - name: dbx-bundles
+    # .Component.Path — directory in this repo holding the component's Dockerfile.
+    # Our Dockerfile is at the repo root, so we use "." the generic-container component
+    path: .
+    template:
+      name: generic-container
+      ref: main
+      path: dynamic/circleci/components
+    values:
+      runtime:
+        resourceClass: small
+
+      build:
+        dockerfile: Dockerfile
+        context: "."
+        target: build
+
+      test:
+        target: test
+
+      publish:
+        target: production
+
+      # DAB repos are in qlty_coverage_skip_types; unit tests are opt-in and most
+      # bundle code is SQL/DLT, so coverage must never gate the PR. Note: the
+      # generic-container component does not publish a coverage.xml fallback, so
+      # pytest-cov output stays local-only (test.sh still writes coverage.xml).
+      coverage:
+        skipErrors: true
+
+      registry:
+        type: ecr

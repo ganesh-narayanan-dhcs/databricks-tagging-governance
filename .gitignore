@@ -1,0 +1,20 @@
+.databricks/
+build/
+dist/
+__pycache__/
+*.egg-info
+.venv/
+scratch/**
+!scratch/README.md
+.vscode/
+.idea/
+
+# Unit test output
+test-results/
+.pytest_cache/
+coverage.xml
+.coverage
+
+# Local-only Zscaler TLS workaround (never commit)
+.zscaler-root.crt
+.Dockerfile.zscaler.local

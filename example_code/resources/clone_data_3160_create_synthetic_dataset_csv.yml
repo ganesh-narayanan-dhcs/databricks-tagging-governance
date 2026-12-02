@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    clone_data_3160_create_synthetic_dataset_csv:
+      name: clone_data_3160_create_synthetic_dataset_csv
+      email_notifications:
+        on_start:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_success:
+          - ganesh.narayanan@dhcs.ca.gov
+        on_failure:
+          - ganesh.narayanan@dhcs.ca.gov
+      tasks:
+        - task_key: create_person_data_csv
+          notebook_task:
+            notebook_path: /Workspace/sample_code_repository/files/src/utility/fake_dataset_creation_notebook
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog_without_env
+          default: demo_catalog_
+        - name: env
+          default: dev
+        - name: file_base_name
+          default: person_data
+        - name: output_dir
+          default: /Volumes/demo_catalog_dev/file_folder/raw_mcp_folder/
+      performance_target: PERFORMANCE_OPTIMIZED

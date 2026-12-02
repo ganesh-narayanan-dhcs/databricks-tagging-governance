@@ -1,0 +1,43 @@
+# Qlty project config (used by both Qlty CLI and Qlty Cloud).
+# https://docs.qlty.sh/cli/qlty-toml
+
+# Classify our PySpark unit tests as tests so Qlty analyzes them appropriately.
+test_patterns = [
+    "**/test_*.py",
+    "**/*_test.py",
+    "tests/**",
+]
+
+# ---------------------------------------------------------------------------
+# Code-coverage enforcement (opt-in).
+#
+# The Dockerfile publishes a merged, repo-root-relative coverage.xml to Qlty
+# Cloud on every PR. To start ENFORCING a coverage bar, uncomment the block
+# below and tune the thresholds, then make the Qlty status check "required"
+# in this repo's GitHub branch-protection rules for `main`.
+#
+# Recommended rollout: start with `diff_threshold` only. It holds just the
+# lines changed in a PR to the bar, so you can ratchet coverage up without
+# failing every PR on day one. Add `total_threshold` once the whole project
+# is already above it (otherwise every PR flags immediately).
+#
+#   https://docs.qlty.sh/coverage/quickstart
+#
+# [coverage]
+# diff_threshold  = 80   # new/changed lines in a PR must be >= 80% covered
+# # total_threshold = 80   # whole-project coverage must be >= 80%
+# # file_threshold  = 70   # each individual file must be >= 70%
+# ---------------------------------------------------------------------------
+
+# Bandit B101 ("assert_used") flags every `assert` as a security smell because
+# asserts are stripped under `python -O`. In pytest, `assert` IS the intended
+# assertion mechanism, so B101 is a false positive in test code. Ignore it only
+# in test files (all other Bandit rules still run on tests).
+[[triage]]
+match.rules = ["bandit:B101"]
+match.file_patterns = [
+    "tests/**",
+    "**/test_*.py",
+    "**/*_test.py",
+]
+set.ignored = true

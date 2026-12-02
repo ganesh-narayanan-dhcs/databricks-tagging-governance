@@ -1,0 +1,33 @@
+# Section: Bundle name for this CDC project.
+bundle:
+  name: jdbc-cdc-ingestion
+
+# Section: Include all Databricks resource files from resources folder.
+include:
+  - resources/*.yml
+
+# Section: Reusable variables used by jobs and targets.
+variables:
+  cluster_id:
+    description: Existing Databricks cluster ID used by job tasks
+  scope_name:
+    description: Databricks secret scope for JDBC credentials
+  catalog_name:
+    description: Target catalog name for bronze tables
+  cron_schedule:
+    description: Job schedule for CDC ingestion
+
+# Section: Environment-specific settings (dev target for now).
+targets:
+  dev:
+    # Run in production mode so resources deploy with stable names.
+    mode: production
+    workspace:
+      host: https://dhcs-integrated-plan-dev.cloud.databricks.com
+      root_path: /Workspace/integrated_plan/${bundle.name}
+    variables:
+      # Default values for dev environment.
+      cluster_id: 0305-190608-e258tjiq
+      scope_name: integrated_plan_dev
+      catalog_name: demo_catalog_dev
+      cron_schedule: 0 0 5 ? * *
